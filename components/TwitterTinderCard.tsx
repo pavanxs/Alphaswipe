@@ -6,6 +6,30 @@ import { TrendingUp, TrendingDown, Minus, Heart, MessageCircle, Repeat2, Twitter
 import { Button } from '@/components/ui/button';
 import { TradingModal } from './TradingModal';
 
+interface SwapResponse {
+  id: string;
+  createdAt: string;
+  depositCoin: string;
+  settleCoin: string;
+  depositNetwork: string;
+  settleNetwork: string;
+  depositAddress: string;
+  depositMemo?: string;
+  settleAddress: string;
+  settleMemo?: string;
+  depositMin: string;
+  depositMax: string;
+  refundAddress?: string;
+  refundMemo?: string;
+  type: string;
+  expiresAt: string;
+  status: string;
+  averageShiftSeconds: string;
+  externalId?: string;
+  settleCoinNetworkFee: string;
+  networkFeeUsd: string;
+}
+
 interface TwitterPost {
   id: string;
   author: string;
@@ -34,13 +58,12 @@ interface TwitterTinderCardProps {
   onSwipe: (direction: 'left' | 'right' | 'up', post: TwitterPost) => void;
   onFollow?: (post: TwitterPost) => void;
   onAnalyze?: (post: TwitterPost) => void;
-  onSwapSuccess?: (swapResult: any) => void;
+  onSwapSuccess?: (swapResult: SwapResponse) => void;
 }
 
 export function TwitterTinderCard({ post, onSwipe, onFollow, onAnalyze, onSwapSuccess }: TwitterTinderCardProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [showActions, setShowActions] = useState(true);
   const [isTradingModalOpen, setIsTradingModalOpen] = useState(false);
   const [selectedAction, setSelectedAction] = useState<'buy' | 'sell'>('buy');
   const cardRef = useRef<HTMLDivElement>(null);
@@ -78,7 +101,7 @@ export function TwitterTinderCard({ post, onSwipe, onFollow, onAnalyze, onSwapSu
     setIsDragging(true);
   };
 
-  const handleDragEnd = (event: any, info: PanInfo) => {
+  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     setIsDragging(false);
     const { offset, velocity } = info;
     const threshold = 100;
@@ -92,7 +115,10 @@ export function TwitterTinderCard({ post, onSwipe, onFollow, onAnalyze, onSwapSu
           rotate: 30,
           transition: { duration: 0.3 }
         });
-        setTimeout(() => onSwipe('right', post), 300);
+        setTimeout(() => {
+          onSwipe('right', post);
+          if (onFollow) onFollow(post);
+        }, 300);
       } else {
         // Swipe left - dismiss
         controls.start({
@@ -112,6 +138,7 @@ export function TwitterTinderCard({ post, onSwipe, onFollow, onAnalyze, onSwapSu
         transition: { duration: 0.3 }
       });
       setTimeout(() => {
+        if (onAnalyze) onAnalyze(post);
         setSelectedAction(post.sentiment === 'bullish' ? 'buy' : 'sell');
         setIsTradingModalOpen(true);
       }, 300);
@@ -129,7 +156,7 @@ export function TwitterTinderCard({ post, onSwipe, onFollow, onAnalyze, onSwapSu
     setDragOffset({ x: 0, y: 0 });
   };
 
-  const handleDrag = (event: any, info: PanInfo) => {
+  const handleDrag = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     setDragOffset({ x: info.offset.x, y: info.offset.y });
   };
 
@@ -151,7 +178,7 @@ export function TwitterTinderCard({ post, onSwipe, onFollow, onAnalyze, onSwapSu
 
   const getTradingData = () => {
     if (!post.token || !post.coin || !post.network || !post.action) {
-      return null;
+      return undefined;
     }
 
     return {
@@ -275,7 +302,7 @@ export function TwitterTinderCard({ post, onSwipe, onFollow, onAnalyze, onSwapSu
           </div>
 
           {/* Action buttons */}
-          {showActions && (
+          {
             <div className="flex gap-3 mt-auto">
               <Button
                 variant="outline"
@@ -295,7 +322,7 @@ export function TwitterTinderCard({ post, onSwipe, onFollow, onAnalyze, onSwapSu
                 BUY
               </Button>
             </div>
-          )}
+          }
         </div>
       </motion.div>
 

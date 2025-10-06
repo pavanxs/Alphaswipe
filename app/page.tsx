@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Navigation } from '@/components/Navigation';
 import { BottomNavigation } from '@/components/BottomNavigation';
 import { TinderStack } from '@/components/TinderStack';
@@ -75,15 +76,17 @@ export default function Home() {
       <div className="max-w-md mx-auto p-4 pb-24">
         {/* Logo */}
         <div className="text-center mb-6">
-          <img
+          <Image
             src="/image.png"
             alt="AlphaSwipe Logo"
-            className="h-16 mx-auto"
+            width={64}
+            height={64}
+            className="mx-auto"
           />
         </div>
 
         {/* Navigation */}
-        <Navigation activeSection={activeSection} onSectionChange={setActiveSection} />
+        <Navigation activeSection={activeSection} />
 
         {/* Content */}
         <div className="mobile-hide-scrollbar">

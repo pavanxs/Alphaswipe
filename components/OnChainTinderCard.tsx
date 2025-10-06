@@ -2,9 +2,33 @@
 
 import React, { useState, useRef } from 'react';
 import { motion, PanInfo, useAnimation } from 'framer-motion';
-import { TrendingUp, TrendingDown, Activity, ArrowUpRight, ArrowDownRight, Wallet, Zap, DollarSign, ShoppingCart } from 'lucide-react';
+import { Activity, ArrowUpRight, ArrowDownRight, Zap, DollarSign, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TradingModal } from './TradingModal';
+
+interface SwapResponse {
+  id: string;
+  createdAt: string;
+  depositCoin: string;
+  settleCoin: string;
+  depositNetwork: string;
+  settleNetwork: string;
+  depositAddress: string;
+  depositMemo?: string;
+  settleAddress: string;
+  settleMemo?: string;
+  depositMin: string;
+  depositMax: string;
+  refundAddress?: string;
+  refundMemo?: string;
+  type: string;
+  expiresAt: string;
+  status: string;
+  averageShiftSeconds: string;
+  externalId?: string;
+  settleCoinNetworkFee: string;
+  networkFeeUsd: string;
+}
 
 interface OnChainActivity {
   id: string;
@@ -31,13 +55,12 @@ interface OnChainTinderCardProps {
   activity: OnChainActivity;
   onSwipe: (direction: 'left' | 'right' | 'up', activity: OnChainActivity) => void;
   onMonitor?: (activity: OnChainActivity) => void;
-  onInvestigate?: (activity: OnChainActivity) => void;
+  onSwapSuccess?: (swapResult: SwapResponse) => void;
 }
 
-export function OnChainTinderCard({ activity, onSwipe, onMonitor, onInvestigate }: OnChainTinderCardProps) {
+export function OnChainTinderCard({ activity, onSwipe, onMonitor, onSwapSuccess }: OnChainTinderCardProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [showActions, setShowActions] = useState(true);
   const [isTradingModalOpen, setIsTradingModalOpen] = useState(false);
   const [selectedAction, setSelectedAction] = useState<'buy' | 'sell'>('buy');
   const cardRef = useRef<HTMLDivElement>(null);
@@ -81,7 +104,7 @@ export function OnChainTinderCard({ activity, onSwipe, onMonitor, onInvestigate 
     setIsDragging(true);
   };
 
-  const handleDragEnd = (event: any, info: PanInfo) => {
+  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     setIsDragging(false);
     const { offset, velocity } = info;
     const threshold = 100;
@@ -95,7 +118,10 @@ export function OnChainTinderCard({ activity, onSwipe, onMonitor, onInvestigate 
           rotate: 30,
           transition: { duration: 0.3 }
         });
-        setTimeout(() => onSwipe('right', activity), 300);
+        setTimeout(() => {
+          onSwipe('right', activity);
+          if (onMonitor) onMonitor(activity);
+        }, 300);
       } else {
         // Swipe left - dismiss
         controls.start({
@@ -132,7 +158,7 @@ export function OnChainTinderCard({ activity, onSwipe, onMonitor, onInvestigate 
     setDragOffset({ x: 0, y: 0 });
   };
 
-  const handleDrag = (event: any, info: PanInfo) => {
+  const handleDrag = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     setDragOffset({ x: info.offset.x, y: info.offset.y });
   };
 
@@ -154,7 +180,7 @@ export function OnChainTinderCard({ activity, onSwipe, onMonitor, onInvestigate 
 
   const getTradingData = () => {
     if (!activity.coin || !activity.network || !activity.action) {
-      return null;
+      return undefined;
     }
 
     return {
@@ -287,7 +313,7 @@ export function OnChainTinderCard({ activity, onSwipe, onMonitor, onInvestigate 
           </div>
 
           {/* Action buttons */}
-          {showActions && (
+          {
             <div className="flex gap-3 mt-auto">
               <Button
                 variant="outline"
@@ -307,7 +333,7 @@ export function OnChainTinderCard({ activity, onSwipe, onMonitor, onInvestigate 
                 BUY
               </Button>
             </div>
-          )}
+          }
         </div>
       </motion.div>
 
@@ -315,8 +341,9 @@ export function OnChainTinderCard({ activity, onSwipe, onMonitor, onInvestigate 
       <TradingModal
         isOpen={isTradingModalOpen}
         onClose={() => setIsTradingModalOpen(false)}
-        coinData={getTradingData()}
+        coinData={getTradingData() || undefined}
         onConfirm={handleTradingConfirm}
+        onSwapSuccess={onSwapSuccess}
       />
     </div>
   );

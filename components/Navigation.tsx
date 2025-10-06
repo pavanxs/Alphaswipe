@@ -1,18 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import React from 'react';
 import { Newspaper, Twitter, Activity, User } from 'lucide-react';
 
-type Section = 'news' | 'twitter' | 'onchain' | 'account';
+type Section = 'news' | 'twitter' | 'onchain' | 'account' | 'swap';
 
 interface NavigationProps {
   activeSection: Section;
-  onSectionChange: (section: Section) => void;
 }
 
-export function Navigation({ activeSection, onSectionChange }: NavigationProps) {
+export function Navigation({ activeSection }: NavigationProps) {
   const sections = [
     { id: 'news' as Section, label: 'News', icon: Newspaper, description: 'Crypto news & articles' },
     { id: 'twitter' as Section, label: 'Twitter', icon: Twitter, description: 'Social media buzz' },

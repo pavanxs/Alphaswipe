@@ -4,7 +4,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Newspaper, Twitter, Activity, User } from 'lucide-react';
 
-type Section = 'news' | 'twitter' | 'onchain' | 'account';
+type Section = 'news' | 'twitter' | 'onchain' | 'account' | 'swap';
 
 interface BottomNavigationProps {
   activeSection: Section;

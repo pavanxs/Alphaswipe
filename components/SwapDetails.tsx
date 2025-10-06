@@ -99,7 +99,7 @@ export function SwapDetails({ swapResult, onClose, onBack }: SwapDetailsProps) {
                 <div className="space-y-3">
                   <div>
                     <div className="flex justify-between items-center mb-1">
-                      <span className="text-sm font-medium">You'll Deposit:</span>
+                      <span className="text-sm font-medium">You&apos;ll Deposit:</span>
                       <Badge variant="secondary">
                         {swapResult.depositCoin.toUpperCase()} on {swapResult.depositNetwork}
                       </Badge>
@@ -144,7 +144,7 @@ export function SwapDetails({ swapResult, onClose, onBack }: SwapDetailsProps) {
 
                   <div className="border-t pt-3">
                     <div className="flex justify-between items-center mb-1">
-                      <span className="text-sm font-medium">You'll Receive:</span>
+                      <span className="text-sm font-medium">You&apos;ll Receive:</span>
                       <Badge variant="default">
                         {swapResult.settleCoin.toUpperCase()} on {swapResult.settleNetwork}
                       </Badge>

@@ -4,9 +4,32 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { OnChainTinderCard } from './OnChainTinderCard';
 import { Button } from '@/components/ui/button';
-import { Activity, RefreshCw } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { RefreshCw } from 'lucide-react';
 import { getTradingRecommendationsFromNews } from '@/lib/crypto-news-data';
+
+interface SwapResponse {
+  id: string;
+  createdAt: string;
+  depositCoin: string;
+  settleCoin: string;
+  depositNetwork: string;
+  settleNetwork: string;
+  depositAddress: string;
+  depositMemo?: string;
+  settleAddress: string;
+  settleMemo?: string;
+  depositMin: string;
+  depositMax: string;
+  refundAddress?: string;
+  refundMemo?: string;
+  type: string;
+  expiresAt: string;
+  status: string;
+  averageShiftSeconds: string;
+  externalId?: string;
+  settleCoinNetworkFee: string;
+  networkFeeUsd: string;
+}
 
 interface OnChainActivity {
   id: string;
@@ -22,7 +45,7 @@ interface OnChainActivity {
 }
 
 interface OnChainTinderStackProps {
-  onSwapSuccess?: (swapResult: any) => void;
+  onSwapSuccess?: (swapResult: SwapResponse) => void;
 }
 
 export function OnChainTinderStack({ onSwapSuccess }: OnChainTinderStackProps) {
@@ -40,7 +63,7 @@ export function OnChainTinderStack({ onSwapSuccess }: OnChainTinderStackProps) {
       const newsData = getTradingRecommendationsFromNews(10);
 
       // Convert crypto news to OnChainActivity format
-      const convertedActivities = newsData.map((news, index) => ({
+      const convertedActivities = newsData.map((news) => ({
         id: news.id,
         type: 'swap' as const, // Default to swap type
         token: news.tokenSymbol,
@@ -73,9 +96,6 @@ export function OnChainTinderStack({ onSwapSuccess }: OnChainTinderStackProps) {
     setActivities(prev => prev.filter(a => a.id !== activity.id));
   };
 
-  const handleInvestigate = (activity: OnChainActivity) => {
-    setActivities(prev => prev.filter(a => a.id !== activity.id));
-  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -180,7 +200,6 @@ export function OnChainTinderStack({ onSwapSuccess }: OnChainTinderStackProps) {
                     activity={activities[0]}
                     onSwipe={handleSwipe}
                     onMonitor={handleMonitor}
-                    onInvestigate={handleInvestigate}
                     onSwapSuccess={onSwapSuccess}
                   />
                 </motion.div>

@@ -1,24 +1,47 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, PanInfo, useAnimation } from 'framer-motion';
 import { TrendingUp, TrendingDown, Minus, ShoppingCart, DollarSign } from 'lucide-react';
 import { CryptoNews } from '@/lib/crypto-news-data';
 import { Button } from '@/components/ui/button';
 import { TradingModal } from './TradingModal';
 
+interface SwapResponse {
+  id: string;
+  createdAt: string;
+  depositCoin: string;
+  settleCoin: string;
+  depositNetwork: string;
+  settleNetwork: string;
+  depositAddress: string;
+  depositMemo?: string;
+  settleAddress: string;
+  settleMemo?: string;
+  depositMin: string;
+  depositMax: string;
+  refundAddress?: string;
+  refundMemo?: string;
+  type: string;
+  expiresAt: string;
+  status: string;
+  averageShiftSeconds: string;
+  externalId?: string;
+  settleCoinNetworkFee: string;
+  networkFeeUsd: string;
+}
+
 interface TinderCardProps {
   news: CryptoNews;
   onSwipe: (direction: 'left' | 'right' | 'up', news: CryptoNews) => void;
-  onBuy: (news: CryptoNews) => void;
+  onBuy?: (news: CryptoNews) => void;
   onSell?: (news: CryptoNews) => void;
-  onSwapSuccess?: (swapResult: any) => void;
+  onSwapSuccess?: (swapResult: SwapResponse) => void;
 }
 
-export function TinderCard({ news, onSwipe, onBuy, onSell, onSwapSuccess }: TinderCardProps) {
+export function TinderCard({ news, onSwipe, onSwapSuccess }: TinderCardProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [showActions, setShowActions] = useState(true);
   const [isTradingModalOpen, setIsTradingModalOpen] = useState(false);
   const [selectedAction, setSelectedAction] = useState<'buy' | 'sell'>('buy');
   const cardRef = useRef<HTMLDivElement>(null);
@@ -50,7 +73,7 @@ export function TinderCard({ news, onSwipe, onBuy, onSell, onSwapSuccess }: Tind
     setIsDragging(true);
   };
 
-  const handleDragEnd = (event: any, info: PanInfo) => {
+  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     setIsDragging(false);
     const { offset, velocity } = info;
     const threshold = 100;
@@ -102,7 +125,7 @@ export function TinderCard({ news, onSwipe, onBuy, onSell, onSwapSuccess }: Tind
     setDragOffset({ x: 0, y: 0 });
   };
 
-  const handleDrag = (event: any, info: PanInfo) => {
+  const handleDrag = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     setDragOffset({ x: info.offset.x, y: info.offset.y });
   };
 
@@ -124,7 +147,7 @@ export function TinderCard({ news, onSwipe, onBuy, onSell, onSwapSuccess }: Tind
 
   const getTradingData = () => {
     if (!news.coin || !news.network || !news.action) {
-      return null;
+      return undefined;
     }
 
     return {
@@ -139,19 +162,6 @@ export function TinderCard({ news, onSwipe, onBuy, onSell, onSwapSuccess }: Tind
     };
   };
 
-  const getCardStyle = () => {
-    const rotation = dragOffset.x * 0.1;
-    const scale = isDragging ? 1.05 : 1;
-
-    return {
-      transform: `translate(${dragOffset.x}px, ${dragOffset.y}px) rotate(${rotation}deg) scale(${scale})`,
-    };
-  };
-
-  const getOverlayOpacity = () => {
-    const maxOpacity = 0.7;
-    return Math.min(Math.abs(dragOffset.x) / 100, maxOpacity);
-  };
 
   return (
     <div className="relative w-full max-w-sm mx-auto px-2">
@@ -249,7 +259,7 @@ export function TinderCard({ news, onSwipe, onBuy, onSell, onSwapSuccess }: Tind
           </p>
 
           {/* Action buttons */}
-          {showActions && (
+          {
             <div className="flex gap-4 mt-auto">
               <Button
                 variant="outline"
@@ -269,7 +279,7 @@ export function TinderCard({ news, onSwipe, onBuy, onSell, onSwapSuccess }: Tind
                 BUY
               </Button>
             </div>
-          )}
+          }
         </div>
       </motion.div>
 

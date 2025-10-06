@@ -12,9 +12,8 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import { Slider } from '@/components/ui/slider';
-import { HARDCODED_WALLET_ADDRESS, DEFAULT_NETWORK, DEFAULT_COIN, getSettleAddress } from '@/lib/hardcodedvalues';
+import { DEFAULT_NETWORK, DEFAULT_COIN, getSettleAddress } from '@/lib/hardcodedvalues';
 
 interface SwapResponse {
   id: string;
@@ -40,6 +39,15 @@ interface SwapResponse {
   networkFeeUsd: string;
 }
 
+interface SwapRequestBody {
+  settleAddress: string;
+  depositCoin: string;
+  settleCoin: string;
+  affiliateId: string;
+  depositNetwork?: string;
+  settleNetwork?: string;
+}
+
 interface TradingModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -61,7 +69,6 @@ export function TradingModal({ isOpen, onClose, coinData, onConfirm, onSwapSucce
   const [allocation, setAllocation] = useState([20]);
   const [isExecuting, setIsExecuting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [swapResult, setSwapResult] = useState<SwapResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Reset state when modal opens/closes
@@ -70,7 +77,6 @@ export function TradingModal({ isOpen, onClose, coinData, onConfirm, onSwapSucce
       setAllocation([20]);
       setIsExecuting(false);
       setIsSuccess(false);
-      setSwapResult(null);
       setError(null);
     }
   }, [isOpen]);
@@ -107,7 +113,7 @@ export function TradingModal({ isOpen, onClose, coinData, onConfirm, onSwapSucce
       const depositNetwork = isBuy ? DEFAULT_NETWORK : coinData.network?.toLowerCase();
       const settleNetwork = isBuy ? coinData.network?.toLowerCase() : DEFAULT_NETWORK;
 
-      const requestBody: any = {
+      const requestBody: SwapRequestBody = {
         settleAddress: getSettleAddress(settleCoin),
         depositCoin,
         settleCoin,
@@ -145,8 +151,6 @@ export function TradingModal({ isOpen, onClose, coinData, onConfirm, onSwapSucce
 
       const result: SwapResponse = await response.json();
       console.log('Swap created successfully:', result);
-
-      setSwapResult(result);
 
       // Call the success callback with swap result
       if (onSwapSuccess) {

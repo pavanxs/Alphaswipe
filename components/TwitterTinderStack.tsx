@@ -5,8 +5,31 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { TwitterTinderCard } from './TwitterTinderCard';
 import { Button } from '@/components/ui/button';
 import { RefreshCw } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
 import { getTradingRecommendationsFromNews } from '@/lib/crypto-news-data';
+
+interface SwapResponse {
+  id: string;
+  createdAt: string;
+  depositCoin: string;
+  settleCoin: string;
+  depositNetwork: string;
+  settleNetwork: string;
+  depositAddress: string;
+  depositMemo?: string;
+  settleAddress: string;
+  settleMemo?: string;
+  depositMin: string;
+  depositMax: string;
+  refundAddress?: string;
+  refundMemo?: string;
+  type: string;
+  expiresAt: string;
+  status: string;
+  averageShiftSeconds: string;
+  externalId?: string;
+  settleCoinNetworkFee: string;
+  networkFeeUsd: string;
+}
 
 interface TwitterPost {
   id: string;
@@ -24,7 +47,7 @@ interface TwitterPost {
 }
 
 interface TwitterTinderStackProps {
-  onSwapSuccess?: (swapResult: any) => void;
+  onSwapSuccess?: (swapResult: SwapResponse) => void;
 }
 
 export function TwitterTinderStack({ onSwapSuccess }: TwitterTinderStackProps) {

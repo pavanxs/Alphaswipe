@@ -44,11 +44,23 @@ interface SwapResponse {
   networkFeeUsd: string;
 }
 
+interface SwapRequestBody {
+  settleAddress: string;
+  depositCoin: string;
+  settleCoin: string;
+  affiliateId: string;
+  settleMemo?: string;
+  refundAddress?: string;
+  refundMemo?: string;
+  depositNetwork?: string;
+  settleNetwork?: string;
+  externalId?: string;
+}
+
 export default function VariableSwapPage() {
   const [coins, setCoins] = useState<Coin[]>([]);
   const [fromCoin, setFromCoin] = useState<string>('');
   const [toCoin, setToCoin] = useState<string>('');
-  const [amount, setAmount] = useState<string>('');
   const [settleAddress, setSettleAddress] = useState<string>('');
   const [settleMemo, setSettleMemo] = useState<string>('');
   const [refundAddress, setRefundAddress] = useState<string>('');
@@ -101,7 +113,7 @@ export default function VariableSwapPage() {
 
     const userIP = await getUserIP();
 
-    const requestBody: any = {
+    const requestBody: SwapRequestBody = {
       settleAddress,
       depositCoin: fromCoin,
       settleCoin: toCoin,
